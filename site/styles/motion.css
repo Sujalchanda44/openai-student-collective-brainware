@@ -1,0 +1,42 @@
+/* A clipped third frame makes the direction of the reel visible on a wide screen. */
+.gallery-track[data-cards="gallery"] {
+  grid-auto-columns: clamp(16rem, 33%, 30rem);
+  gap: clamp(.8rem, 1.5vw, 1.5rem);
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  overflow-anchor: none;
+  scrollbar-width: none;
+}
+
+.gallery-track::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery-track.is-looping {
+  cursor: grab;
+}
+
+.gallery-track.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.gallery-track:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: .33rem;
+}
+
+.gallery-track .gallery-card {
+  scroll-snap-align: none;
+}
+
+.gallery-track .photo-frame {
+  aspect-ratio: 1.58;
+}
+
+@media (max-width: 640px) {
+  .gallery-track[data-cards="gallery"] {
+    grid-auto-columns: 81%;
+    gap: .8rem;
+  }
+}

@@ -1,0 +1,11 @@
+/* Content stays readable before JavaScript runs and whenever motion is disabled. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .reveal-entering {
+    animation: chapter-scroll-entry 460ms cubic-bezier(.2, .7, .25, 1);
+  }
+
+  @keyframes chapter-scroll-entry {
+    from { opacity: .78; translate: 0 .6rem; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}

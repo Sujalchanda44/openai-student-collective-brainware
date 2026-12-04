@@ -1,0 +1,102 @@
+.chapter-welcome {
+  --welcome-ready: 1;
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fffaf2;
+  background: radial-gradient(ellipse at 20% 12%, #7150b7 0%, transparent 65%),
+              linear-gradient(120deg, #553594 0%, #4b2d80 58%, #3a285f 100%);
+  animation: chapter-welcome-away 245ms ease 1530ms both;
+}
+.chapter-welcome__type {
+  position: relative;
+  margin: 0 auto;
+  width: min(calc(100% - clamp(2.75rem, 14vw, 14rem)), 82rem);
+  padding-block: 4rem;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  font-size: clamp(3rem, 7.9vw, 7.7rem);
+  font-weight: 500;
+  line-height: .99;
+  letter-spacing: -.065em;
+}
+.chapter-welcome__line { display: block; overflow: hidden; padding: .06em .07em .07em 0; }
+.chapter-welcome__line > span {
+  display: block;
+  animation: chapter-welcome-rise 540ms cubic-bezier(.16, .76, .25, 1) backwards;
+}
+.chapter-welcome__greeting {
+  margin-bottom: clamp(1rem, 3vw, 2.35rem);
+  font-size: clamp(.96rem, 1.75vw, 1.5rem);
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -.025em;
+}
+.chapter-welcome__name > span { animation-delay: 60ms; }
+.chapter-welcome__campus { padding-bottom: .16em; }
+.chapter-welcome__campus > span {
+  color: #caf4b5;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 1.12em;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -.045em;
+  animation-delay: 120ms;
+}
+.chapter-welcome__orbit {
+  position: absolute;
+  z-index: -1;
+  width: min(85vw, 68rem);
+  height: auto;
+  bottom: -36%;
+  right: -34%;
+  color: #dbcdf4;
+  opacity: .19;
+  pointer-events: none;
+  transform: rotate(-16deg);
+}
+.chapter-welcome__orbit path, .chapter-welcome__orbit ellipse, .chapter-welcome__orbit circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.chapter-welcome__skip {
+  position: absolute;
+  right: max(env(safe-area-inset-right), clamp(1.25rem, 5vw, 5rem));
+  top: calc(env(safe-area-inset-top) + clamp(1rem, 3vw, 2rem));
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  padding: .55rem 1.05rem;
+  border: 1px solid #dcd0f47a;
+  border-radius: 2rem;
+  color: #fffaf2;
+  background: #42286b4d;
+  font: 500 .87rem/1.15 "Space Grotesk", "Segoe UI", sans-serif;
+}
+.chapter-welcome__skip:hover, .chapter-welcome__skip:focus-visible { background: #735ba5; }
+.chapter-welcome__skip svg { width: .9rem; height: .9rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+@keyframes chapter-welcome-rise {
+  from { transform: translateY(55%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes chapter-welcome-away {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
+}
+@media (max-width: 650px) {
+  .chapter-welcome__type { font-size: clamp(2.75rem, 10.5vw, 4.1rem); }
+  .chapter-welcome__orbit { width: 140vw; bottom: -13%; right: -78%; }
+}
+@media (max-height: 430px) and (min-width: 600px) {
+  .chapter-welcome__type { font-size: clamp(2.3rem, 6.7vw, 4.4rem); }
+  .chapter-welcome__greeting { margin-bottom: .55rem; }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .chapter-welcome { display: none; }
+}
