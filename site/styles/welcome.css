@@ -4,48 +4,54 @@
   z-index: 1000;
   inset: 0;
   display: grid;
-  align-items: center;
+  place-items: center;
+  padding: clamp(1.5rem, 6vw, 4rem);
   overflow: hidden;
   isolation: isolate;
   color: #fffaf2;
   background: radial-gradient(ellipse at 20% 12%, #7150b7 0%, transparent 65%),
               linear-gradient(120deg, #553594 0%, #4b2d80 58%, #3a285f 100%);
-  animation: chapter-welcome-away 245ms ease 1530ms both;
+  transform-origin: center center;
+  will-change: opacity, transform;
+  animation: chapter-welcome-away 720ms cubic-bezier(.4, 0, .2, 1) 2280ms forwards;
+  transition: opacity 260ms ease, transform 260ms ease;
 }
-.chapter-welcome__type {
+
+.chapter-welcome.is-skipping {
+  animation: none;
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.chapter-welcome__center {
   position: relative;
-  margin: 0 auto;
-  width: min(calc(100% - clamp(2.75rem, 14vw, 14rem)), 82rem);
-  padding-block: 4rem;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 76rem;
+  text-align: center;
+}
+
+.chapter-welcome__title {
+  margin: 0;
   font-family: "Space Grotesk", "Segoe UI", sans-serif;
-  font-size: clamp(3rem, 7.9vw, 7.7rem);
-  font-weight: 500;
-  line-height: .99;
-  letter-spacing: -.065em;
+  font-size: clamp(1.9rem, 4.4vw, 4.35rem);
+  font-weight: 450;
+  line-height: 1.08;
+  letter-spacing: -.048em;
+  color: #fffaf2;
+  text-wrap: balance;
+  will-change: opacity, transform, filter;
+  animation:
+    chapter-welcome-enter 950ms cubic-bezier(.16, 1, .3, 1) 120ms both,
+    chapter-welcome-title-away 580ms cubic-bezier(.4, 0, .2, 1) 2220ms forwards;
 }
-.chapter-welcome__line { display: block; overflow: hidden; padding: .06em .07em .07em 0; }
-.chapter-welcome__line > span {
-  display: block;
-  animation: chapter-welcome-rise 540ms cubic-bezier(.16, .76, .25, 1) backwards;
+
+.chapter-welcome__title strong {
+  font-weight: 650;
 }
-.chapter-welcome__greeting {
-  margin-bottom: clamp(1rem, 3vw, 2.35rem);
-  font-size: clamp(.96rem, 1.75vw, 1.5rem);
-  line-height: 1.4;
-  font-weight: 500;
-  letter-spacing: -.025em;
-}
-.chapter-welcome__name > span { animation-delay: 60ms; }
-.chapter-welcome__campus { padding-bottom: .16em; }
-.chapter-welcome__campus > span {
-  color: #caf4b5;
-  font-family: "Instrument Serif", Georgia, serif;
-  font-size: 1.12em;
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: -.045em;
-  animation-delay: 120ms;
-}
+
 .chapter-welcome__orbit {
   position: absolute;
   z-index: -1;
@@ -54,16 +60,20 @@
   bottom: -36%;
   right: -34%;
   color: #dbcdf4;
-  opacity: .19;
+  opacity: .12;
   pointer-events: none;
   transform: rotate(-16deg);
 }
-.chapter-welcome__orbit path, .chapter-welcome__orbit ellipse, .chapter-welcome__orbit circle {
+
+.chapter-welcome__orbit path,
+.chapter-welcome__orbit ellipse,
+.chapter-welcome__orbit circle {
   fill: none;
   stroke: currentColor;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
+
 .chapter-welcome__skip {
   position: absolute;
   right: max(env(safe-area-inset-right), clamp(1.25rem, 5vw, 5rem));
@@ -78,25 +88,104 @@
   color: #fffaf2;
   background: #42286b4d;
   font: 500 .87rem/1.15 "Space Grotesk", "Segoe UI", sans-serif;
+  cursor: pointer;
+  animation: chapter-welcome-skip-in 500ms ease 280ms both;
 }
-.chapter-welcome__skip:hover, .chapter-welcome__skip:focus-visible { background: #735ba5; }
-.chapter-welcome__skip svg { width: .9rem; height: .9rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
-@keyframes chapter-welcome-rise {
-  from { transform: translateY(55%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+
+.chapter-welcome__skip:hover,
+.chapter-welcome__skip:focus-visible {
+  background: #735ba5;
 }
+
+.chapter-welcome__skip svg {
+  width: .9rem;
+  height: .9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .has-welcome-active .landing .masthead,
+  .has-welcome-active .landing .hero-content,
+  .has-welcome-active .landing .world {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(.978);
+    transition:
+      opacity 660ms cubic-bezier(.16, 1, .3, 1),
+      transform 680ms cubic-bezier(.16, 1, .3, 1);
+  }
+
+  .has-welcome-revealing .landing .masthead,
+  .has-welcome-revealing .landing .hero-content,
+  .has-welcome-revealing .landing .world {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes chapter-welcome-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(.985);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes chapter-welcome-title-away {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(1.02);
+    filter: blur(4px);
+  }
+}
+
 @keyframes chapter-welcome-away {
-  from { opacity: 1; }
-  to { opacity: 0; visibility: hidden; }
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.045);
+    visibility: hidden;
+  }
 }
+
+@keyframes chapter-welcome-skip-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (max-width: 650px) {
-  .chapter-welcome__type { font-size: clamp(2.75rem, 10.5vw, 4.1rem); }
-  .chapter-welcome__orbit { width: 140vw; bottom: -13%; right: -78%; }
+  .chapter-welcome__title {
+    font-size: clamp(1.85rem, 8.2vw, 2.85rem);
+  }
+  .chapter-welcome__orbit {
+    width: 140vw;
+    bottom: -13%;
+    right: -78%;
+  }
 }
+
 @media (max-height: 430px) and (min-width: 600px) {
-  .chapter-welcome__type { font-size: clamp(2.3rem, 6.7vw, 4.4rem); }
-  .chapter-welcome__greeting { margin-bottom: .55rem; }
+  .chapter-welcome__title {
+    font-size: clamp(1.75rem, 5.4vw, 3.1rem);
+  }
 }
+
 @media (prefers-reduced-motion: reduce), print {
-  .chapter-welcome { display: none; }
+  .chapter-welcome {
+    display: none;
+  }
 }

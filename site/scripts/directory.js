@@ -7,7 +7,8 @@
     project: '<rect x="2.8" y="4.6" width="18.4" height="14.8" rx="2"/><path d="m9.1 9.3-2.4 2.6 2.4 2.5m5.8-5.1 2.4 2.6-2.4 2.5"/>',
     linkedin: '<rect x="3" y="3" width="18" height="18" rx="2" stroke-width="1.6"/><path stroke-width="2.1" d="M7.6 10.5v6.8m4-6.8v6.8m0-3.8c0-3.5 5.2-4.2 5.2-.2v4"/><circle cx="7.6" cy="7.6" r="1" fill="currentColor" stroke="none"/>',
     mail: '<rect x="2.9" y="4.9" width="18.2" height="14.2" rx="2"/><path d="m3.6 6.1 8.4 6.5 8.4-6.5"/>',
-    photo: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.1" cy="9.2" r="1.45"/><path d="m4 18 5.5-5 3.4 2.9 3.4-4.1 4.5 5.4"/>'
+    photo: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.1" cy="9.2" r="1.45"/><path d="m4 18 5.5-5 3.4 2.9 3.4-4.1 4.5 5.4"/>',
+    lock: '<rect x="5" y="11" width="14" height="9.5" rx="2" stroke-width="1.7"/><path stroke-width="1.7" d="M8 11V7.8a4 4 0 0 1 8 0V11"/>'
   };
 
   function element(tag, className, text) {
@@ -220,6 +221,73 @@
     return card;
   }
 
+  function upcomingTeaserCard(entry) {
+    const item = entry || {};
+    const revealed = Boolean(item.revealed && item.title);
+    const card = element("article", "upcoming-teaser " + (revealed ? "is-revealed" : "is-locked"));
+
+    if (revealed) {
+      if (item.image) {
+        const media = element("div", "upcoming-teaser-media");
+        const img = document.createElement("img");
+        img.alt = item.imageAlt || item.title;
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.src = item.image;
+        media.append(img);
+        card.append(media);
+      }
+      const body = element("div", "upcoming-teaser-revealed-body");
+      const metaParts = [];
+      if (item.type) metaParts.push(item.type);
+      const whenText = item.dateLabel || (item.date ? formatDate(item.date) : "");
+      if (whenText) metaParts.push(whenText);
+      if (item.time) metaParts.push(item.time);
+      if (metaParts.length) body.append(element("p", "upcoming-teaser-meta", metaParts.join(" · ")));
+      body.append(element("h4", "upcoming-teaser-title", item.title));
+      if (item.venue) body.append(element("p", "upcoming-teaser-venue", item.venue));
+      if (/^https?:\/\//i.test(item.link || "")) {
+        const cta = element("a", "pill light upcoming-teaser-cta", item.ctaLabel || "Register");
+        cta.href = item.link;
+        cta.target = "_blank";
+        cta.rel = "noopener noreferrer";
+        body.append(cta);
+      }
+      card.append(body);
+      return card;
+    }
+
+    const backdrop = element("div", "upcoming-teaser-backdrop");
+    backdrop.setAttribute("aria-hidden", "true");
+    if (item.image) {
+      const blurImg = document.createElement("img");
+      blurImg.alt = "";
+      blurImg.loading = "lazy";
+      blurImg.decoding = "async";
+      blurImg.src = item.image;
+      backdrop.append(blurImg);
+    }
+    const veil = element("div", "upcoming-teaser-veil");
+    veil.innerHTML =
+      '<span class="teaser-ghost-pill"></span>' +
+      '<span class="teaser-ghost-line is-wide"></span>' +
+      '<span class="teaser-ghost-line is-mid"></span>' +
+      '<span class="teaser-ghost-line is-short"></span>';
+    backdrop.append(veil);
+
+    const glass = element("div", "upcoming-teaser-glass");
+    const badge = element("span", "upcoming-teaser-badge");
+    const lockWrap = element("span", "upcoming-teaser-lock");
+    lockWrap.setAttribute("aria-hidden", "true");
+    lockWrap.innerHTML = icon("lock");
+    badge.append(lockWrap, element("span", "upcoming-teaser-badge-text", item.badge || "Reveal Soon"));
+
+    const release = element("p", "upcoming-teaser-release", item.releaseLabel || "Coming January 2027");
+    glass.append(badge, release);
+    card.append(backdrop, glass);
+    return card;
+  }
+
   function renderGrid(key, cards) {
     const container = document.querySelector('[data-cards="' + key + '"]');
     if (!container) return;
@@ -232,6 +300,10 @@
   renderGrid("projects", (content.projects || []).map(projectCard));
   const events = [...(content.events || [])].sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
   renderGrid("events", events.map(eventCard));
+  const upcomingEvents = Array.isArray(content.upcomingEvents) && content.upcomingEvents.length
+    ? content.upcomingEvents
+    : [{}, {}];
+  renderGrid("upcoming", upcomingEvents.map(upcomingTeaserCard));
   const campusPhotos = (content.campusPhotos || []).filter(photo => photo.image);
   const eventPhotos = events.flatMap(event => (event.photos || []).filter(photo => photo?.image).slice(0, 3).map(photo => ({
     ...photo, credit: photo.credit || event.title || event.type, caption: photo.caption || event.title || "Campus photo"

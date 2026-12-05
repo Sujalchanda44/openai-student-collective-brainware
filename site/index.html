@@ -1,10 +1,12 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#5538ad">
-  <meta name="description" content="The OpenAI Student Collective at Brainware University, Kolkata. Join campus workshops, meet student builders and explore their projects.">
+  <meta name="description"
+    content="The OpenAI Student Collective at Brainware University, Kolkata. Join campus workshops, meet student builders and explore their projects.">
   <title>OpenAI Student Collective · Brainware University, Kolkata</title>
   <link rel="icon" href="assets/chapter-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles/style.css">
@@ -20,51 +22,99 @@
   <script src="scripts/globe.js" defer></script>
   <script src="scripts/reveal.js" defer></script>
 </head>
+
 <body>
   <a class="skip" href="#about">Skip to chapter content</a>
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-defs" aria-hidden="true">
-    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
-    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
-    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 10h16m-12 4h3"/></symbol>
-    <symbol id="icon-flower" viewBox="0 0 40 40"><g stroke="currentColor" stroke-width="2.2"><path d="M20 1v38M1 20h38M6.5 6.5l27 27m-27 0 27-27M12.7 2.5l14.6 35M2.5 27.3l35-14.6M2.5 12.7l35 14.6m-24.8 10.2 14.6-35"/></g></symbol>
-    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="2.8"/></symbol>
-    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 10 7-10 7z"/></symbol>
-    <symbol id="icon-prev" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
-    <symbol id="icon-next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
-    <symbol id="icon-window" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M3 9h18m-14 4 2 2-2 2m5 0h4"/></symbol>
-    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m2.5 8 9.5-5 9.5 5-9.5 5-9.5-5Zm0 4.3L12 17l9.5-4.7m-19 4.5 9.5 4.7 9.5-4.7"/></symbol>
-    <symbol id="icon-showcase" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="13" rx="1.5"/><path d="M12 16v5m-5 0h10M8.5 10.5l3-3 2 2 2-2"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24">
+      <path d="M3 7h18M3 12h18M3 17h18" />
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="m5 5 14 14M5 19 19 5" />
+    </symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="3.5" y="5" width="17" height="16" rx="2" />
+      <path d="M7.5 3v4M16.5 3v4M4 10h16m-12 4h3" />
+    </symbol>
+    <symbol id="icon-flower" viewBox="0 0 40 40">
+      <g stroke="currentColor" stroke-width="2.2">
+        <path
+          d="M20 1v38M1 20h38M6.5 6.5l27 27m-27 0 27-27M12.7 2.5l14.6 35M2.5 27.3l35-14.6M2.5 12.7l35 14.6m-24.8 10.2 14.6-35" />
+      </g>
+    </symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24">
+      <path d="M9 5v14m6-14v14" stroke-width="2.8" />
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24">
+      <path d="m8 5 10 7-10 7z" />
+    </symbol>
+    <symbol id="icon-prev" viewBox="0 0 24 24">
+      <path d="m14.5 6-6 6 6 6" />
+    </symbol>
+    <symbol id="icon-next" viewBox="0 0 24 24">
+      <path d="m9.5 6 6 6-6 6" />
+    </symbol>
+    <symbol id="icon-window" viewBox="0 0 24 24">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
+      <path d="M3 9h18m-14 4 2 2-2 2m5 0h4" />
+    </symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24">
+      <path d="m2.5 8 9.5-5 9.5 5-9.5 5-9.5-5Zm0 4.3L12 17l9.5-4.7m-19 4.5 9.5 4.7 9.5-4.7" />
+    </symbol>
+    <symbol id="icon-showcase" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="13" rx="1.5" />
+      <path d="M12 16v5m-5 0h10M8.5 10.5l3-3 2 2 2-2" />
+    </symbol>
   </svg>
   <main>
     <section class="landing" id="overview" aria-labelledby="hero-title">
       <header class="masthead">
         <div class="wrap topbar">
-          <a class="identity" href="#overview" aria-label="OpenAI Student Collective, Brainware University home">
-            <span class="university-logo"><img src="assets/brainware-wordmark.png" alt="Brainware University"></span>
-            <span class="brand-text"><strong>OpenAI</strong><span>Student Collective</span></span>
-          </a>
+          <div class="identity">
+            <a class="university-logo" href="https://www.brainwareuniversity.ac.in/" target="_blank"
+              rel="noopener noreferrer" aria-label="Brainware University website"><img
+                src="assets/brainware-wordmark.png" alt="Brainware University"></a>
+            <a class="brand-text" href="https://openai.com/student-collective/" target="_blank"
+              rel="noopener noreferrer"
+              aria-label="OpenAI Student Collective website"><strong>OpenAI</strong><span>Student Collective</span></a>
+          </div>
           <nav class="topnav" aria-label="Main navigation">
-            <a href="#about" data-nav-tab="about">About</a><a href="#events" data-nav-tab="events">Events</a><a href="#gallery" data-nav-tab="gallery">Gallery</a><a href="#team" data-nav-tab="team">People</a><a href="#projects" data-nav-tab="projects">Projects</a>
+            <a href="#about" data-nav-tab="about">About</a><a href="#events" data-nav-tab="events">Events</a><a
+              href="#gallery" data-nav-tab="gallery">Gallery</a><a href="#team" data-nav-tab="team">People</a><a
+              href="#projects" data-nav-tab="projects">Projects</a>
           </nav>
           <div class="header-actions">
-            <a class="pill header-join" href="https://chat.whatsapp.com/KQ74vAcKQpzEXHypI1wXzo" data-community target="_blank" rel="noopener noreferrer" aria-label="Join the Brainware WhatsApp community">Join</a>
-            <button id="menu-toggle" type="button" class="round menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation"><svg class="icon" aria-hidden="true"><use href="#icon-menu"></use></svg></button>
+            <a class="pill header-join" href="https://chat.whatsapp.com/KQ74vAcKQpzEXHypI1wXzo" data-community
+              target="_blank" rel="noopener noreferrer" aria-label="Join the Brainware WhatsApp community">Join</a>
+            <button id="menu-toggle" type="button" class="round menu-toggle" aria-expanded="false"
+              aria-controls="mobile-nav" aria-label="Open navigation"><svg class="icon" aria-hidden="true">
+                <use href="#icon-menu"></use>
+              </svg></button>
           </div>
         </div>
         <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
-          <a href="#about" data-nav-tab="about">About</a><a href="#events" data-nav-tab="events">Events</a><a href="#gallery" data-nav-tab="gallery">Gallery</a><a href="#team" data-nav-tab="team">People</a><a href="#projects" data-nav-tab="projects">Projects</a>
+          <a href="#about" data-nav-tab="about">About</a><a href="#events" data-nav-tab="events">Events</a><a
+            href="#gallery" data-nav-tab="gallery">Gallery</a><a href="#team" data-nav-tab="team">People</a><a
+            href="#projects" data-nav-tab="projects">Projects</a>
         </nav>
       </header>
       <div class="world" aria-label="Campus globe">
-        <canvas id="campus-globe" width="900" height="850" tabindex="0" aria-label="Interactive globe marking Brainware University in Barasat, Kolkata">Brainware University, Barasat, Kolkata, India.</canvas>
+        <canvas id="campus-globe" width="900" height="850" tabindex="0"
+          aria-label="Interactive globe marking Brainware University in Barasat, Kolkata">Brainware University, Barasat,
+          Kolkata, India.</canvas>
       </div>
       <div class="hero-content wrap">
         <div class="hero-copy">
-          <p class="hero-location"><span aria-hidden="true" class="place-dot"></span>Brainware University <span class="middle-dot" aria-hidden="true">·</span> Kolkata, India</p>
+          <p class="hero-location"><span aria-hidden="true" class="place-dot"></span>Brainware University <span
+              class="middle-dot" aria-hidden="true">·</span> Kolkata, India</p>
           <h1 id="hero-title">Build with AI<br>here in <em>Brainware University.</em></h1>
-          <p class="hero-description">A student-led community, an OpenAI Student Collective-led community at Brainware University. Get hands-on experience on ChatGPT and Codex. Find people to build with and share what you have made.</p>
+          <p class="hero-description">A student-led community, an OpenAI Student Collective-led community at Brainware
+            University. Get hands-on experience on ChatGPT and Codex. Find people to build with and share what you have
+            made.</p>
           <div class="hero-actions">
-            <a class="pill primary" href="#events"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>Explore Event</a>
+            <a class="pill primary" href="#events"><svg class="icon" aria-hidden="true">
+                <use href="#icon-calendar"></use>
+              </svg>Explore Event</a>
             <a class="pill outline" href="#leads">Meet Campus Lead</a>
           </div>
         </div>
@@ -73,73 +123,143 @@
     <section class="about paper" id="about" tabindex="-1" aria-labelledby="about-title">
       <div class="wrap">
         <div class="about-header">
-          <div><p class="kicker"><i aria-hidden="true"></i>About the program</p>
+          <div>
+            <p class="kicker"><i aria-hidden="true"></i>About the program</p>
             <h2 id="about-title">What is the OpenAI<br>Student Collective?</h2>
           </div>
           <div class="about-intro">
-            <p class="body-copy">The OpenAI Student Collective is a global community of student builders. On each campus, student leads bring people from different disciplines together to try ChatGPT and Codex and learn from one another.</p>
-            <p class="body-copy">An idea can start at a workshop, grow during a studio session, and find an audience at a campus showcase. The wider network gives students a place to share what they’ve made with peers around the world.</p>
-            <a href="https://openai.com/student-collective/" target="_blank" rel="noopener noreferrer" class="text-link">Read about the program at OpenAI</a>
+            <p class="body-copy">The OpenAI Student Collective is a global community of student builders. On each
+              campus, student leads bring people from different disciplines together to try ChatGPT and Codex and learn
+              from one another.</p>
+            <p class="body-copy">An idea can start at a workshop, grow during a studio session, and find an audience at
+              a campus showcase. The wider network gives students a place to share what they’ve made with peers around
+              the world.</p>
+            <a href="https://openai.com/student-collective/" target="_blank" rel="noopener noreferrer"
+              class="text-link">Read about the program at OpenAI</a>
           </div>
         </div>
         <div class="collective-photos">
-          <figure><img src="assets/collective-group.jpg" width="2000" height="1529" loading="lazy" alt="Student Collective members gathered for a group photo in a brick-walled atrium.">
+          <figure><img src="assets/collective-group.jpg" width="2000" height="1529" loading="lazy"
+              alt="Student Collective members gathered for a group photo in a brick-walled atrium.">
             <figcaption>OpenAI Student Collective gathering in India</figcaption>
           </figure>
-          <figure><img src="assets/collective-program.jpg" width="1400" height="934" loading="lazy" alt="A group of students wearing event badges at an OpenAI gathering.">
+          <figure><img src="assets/collective-program.jpg" width="1400" height="934" loading="lazy"
+              alt="A group of students wearing event badges at an OpenAI gathering.">
             <figcaption>From OpenAI’s global program <span>Photo by Selina Pan Photography</span></figcaption>
           </figure>
         </div>
         <dl class="activities">
-          <div><dt><svg class="icon" aria-hidden="true"><use href="#icon-window"></use></svg>Workshops</dt><dd>Try a new tool and build a first version in a guided session.</dd></div>
-          <div><dt><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>Studio sessions</dt><dd>Bring a work in progress, ask questions, and build alongside other students.</dd></div>
-          <div><dt><svg class="icon" aria-hidden="true"><use href="#icon-showcase"></use></svg>Campus showcases</dt><dd>Demo your project, hear what others tried, and swap ideas.</dd></div>
+          <div>
+            <dt><svg class="icon" aria-hidden="true">
+                <use href="#icon-window"></use>
+              </svg>Workshops</dt>
+            <dd>Try a new tool and build a first version in a guided session.</dd>
+          </div>
+          <div>
+            <dt><svg class="icon" aria-hidden="true">
+                <use href="#icon-layers"></use>
+              </svg>Studio sessions</dt>
+            <dd>Bring a work in progress, ask questions, and build alongside other students.</dd>
+          </div>
+          <div>
+            <dt><svg class="icon" aria-hidden="true">
+                <use href="#icon-showcase"></use>
+              </svg>Campus showcases</dt>
+            <dd>Demo your project, hear what others tried, and swap ideas.</dd>
+          </div>
         </dl>
       </div>
     </section>
     <section id="events" tabindex="-1" class="events" aria-labelledby="events-title">
       <div class="wrap event-layout">
-        <div class="archive-intro" data-reveal><p class="kicker"><i aria-hidden="true"></i>Chapter calendar</p>
+        <div class="archive-intro" data-reveal>
+          <p class="kicker"><i aria-hidden="true"></i>Chapter calendar</p>
           <h2 id="events-title">Past events.</h2>
           <a class="archive-jump" href="#upcoming">Upcoming events <span aria-hidden="true">↓</span></a>
         </div>
         <div class="event-list" data-cards="events" aria-label="Past events, oldest first"></div>
-        <div class="upcoming-event" id="upcoming" role="region" tabindex="-1" aria-labelledby="upcoming-label upcoming-title" data-reveal>
-          <div><p class="kicker" id="upcoming-label"><i aria-hidden="true"></i>Upcoming events</p>
-            <h3 id="upcoming-title">Coming soon.</h3><p>Follow the chapter calendar to hear when the next session opens.</p></div>
-          <a class="pill light" data-calendar href="https://luma.com/openai-collective-brainware" target="_blank" rel="noopener noreferrer" aria-label="Join the Brainware chapter on Luma"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>Join</a>
+        <div class="upcoming-event" id="upcoming" role="region" tabindex="-1"
+          aria-labelledby="upcoming-label upcoming-title" data-reveal>
+          <div class="upcoming-head">
+            <div>
+              <p class="kicker" id="upcoming-label"><i aria-hidden="true"></i>Upcoming events</p>
+              <h3 id="upcoming-title">Coming soon.</h3>
+              <p>Follow the chapter calendar to hear when the next session opens.</p>
+            </div>
+            <a class="pill light" data-calendar href="https://luma.com/openai-collective-brainware" target="_blank"
+              rel="noopener noreferrer" aria-label="Join the Brainware chapter on Luma"><svg class="icon"
+                aria-hidden="true">
+                <use href="#icon-calendar"></use>
+              </svg>Join</a>
+          </div>
+          <div class="upcoming-teasers" data-cards="upcoming" aria-label="Upcoming event teasers"></div>
         </div>
       </div>
     </section>
     <section id="gallery" tabindex="-1" class="gallery paper" aria-labelledby="gallery-title">
       <div class="wrap">
-        <div class="section-heading"><div><p class="kicker"><i aria-hidden="true"></i>Brainware University</p><h2 id="gallery-title">Campus in <em>Motion</em></h2></div>
-          <div class="gallery-controls" id="gallery-controls" hidden><button type="button" class="round" id="gallery-prev" aria-label="Previous gallery photo"><svg class="icon" aria-hidden="true"><use href="#icon-prev"></use></svg></button><button type="button" class="round" id="gallery-motion" aria-label="Pause gallery"><svg class="icon" aria-hidden="true"><use href="#icon-pause"></use></svg></button><button type="button" class="round" id="gallery-next" aria-label="Next gallery photo"><svg class="icon" aria-hidden="true"><use href="#icon-next"></use></svg></button></div>
+        <div class="section-heading">
+          <div>
+            <p class="kicker"><i aria-hidden="true"></i>Brainware University</p>
+            <h2 id="gallery-title">Campus in <em>Motion</em></h2>
+          </div>
+          <div class="gallery-controls" id="gallery-controls" hidden><button type="button" class="round"
+              id="gallery-prev" aria-label="Previous gallery photo"><svg class="icon" aria-hidden="true">
+                <use href="#icon-prev"></use>
+              </svg></button><button type="button" class="round" id="gallery-motion" aria-label="Pause gallery"><svg
+                class="icon" aria-hidden="true">
+                <use href="#icon-pause"></use>
+              </svg></button><button type="button" class="round" id="gallery-next" aria-label="Next gallery photo"><svg
+                class="icon" aria-hidden="true">
+                <use href="#icon-next"></use>
+              </svg></button></div>
         </div>
         <div class="gallery-track" data-cards="gallery" aria-label="Campus photo gallery"></div>
       </div>
     </section>
     <section id="team" tabindex="-1" class="people" aria-labelledby="team-title">
       <div class="wrap">
-        <div class="section-heading"><div><p class="kicker"><i aria-hidden="true"></i>Our community</p><h2 id="team-title">Our campus leads and builders.</h2></div>
-          <div class="people-tabs" aria-label="Choose people to view"><button type="button" data-people="leads" aria-selected="true">Campus leads</button><button type="button" data-people="builders" aria-selected="false">Builders</button></div>
+        <div class="section-heading">
+          <div>
+            <p class="kicker"><i aria-hidden="true"></i>Our community</p>
+            <h2 id="team-title">Our campus leads and builders.</h2>
+          </div>
+          <div class="people-tabs" aria-label="Choose people to view"><button type="button" data-people="leads"
+              aria-selected="true">Campus leads</button><button type="button" data-people="builders"
+              aria-selected="false">Builders</button></div>
         </div>
-        <div class="people-cards" data-cards="leads"></div><div class="people-cards" data-cards="builders" hidden></div>
+        <div class="people-cards" data-cards="leads"></div>
+        <div class="people-cards" data-cards="builders" hidden></div>
       </div>
     </section>
     <section id="projects" tabindex="-1" class="projects paper" aria-labelledby="projects-title">
       <div class="wrap">
-        <div class="section-heading"><div><p class="kicker"><i aria-hidden="true"></i>Made on campus</p><h2 id="projects-title">Student projects.</h2></div><a class="text-link" href="#builders">Meet the builders</a></div>
+        <div class="section-heading">
+          <div>
+            <p class="kicker"><i aria-hidden="true"></i>Made on campus</p>
+            <h2 id="projects-title">Student projects.</h2>
+          </div><a class="text-link" href="#builders">Meet the builders</a>
+        </div>
         <div class="project-cards" data-cards="projects"></div>
       </div>
     </section>
   </main>
   <footer>
     <div class="wrap footer-top">
-      <div><svg class="footer-spark" aria-hidden="true"><use href="#icon-flower"></use></svg><h2>Join us on campus.</h2></div>
-      <a class="pill light" data-calendar href="https://luma.com/openai-collective-brainware" target="_blank" rel="noopener noreferrer">Follow us on Luma</a>
+      <div><svg class="footer-spark" aria-hidden="true">
+          <use href="#icon-flower"></use>
+        </svg>
+        <h2>Join us on campus.</h2>
+      </div>
+      <a class="pill light" data-calendar href="https://luma.com/openai-collective-brainware" target="_blank"
+        rel="noopener noreferrer">Follow us on Luma</a>
     </div>
-    <div class="wrap footer-bottom"><div><strong>OpenAI Student Collective</strong><p>Brainware University · Barasat, Kolkata</p></div><a href="#overview">Back to top</a></div>
+    <div class="wrap footer-bottom">
+      <div><strong>OpenAI Student Collective</strong>
+        <p>Brainware University · Barasat, Kolkata</p>
+      </div><a href="#overview">Back to top</a>
+    </div>
   </footer>
 </body>
+
 </html>
