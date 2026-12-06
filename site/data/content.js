@@ -2,6 +2,38 @@
 window.chapterContent = {
   "communityUrl": "https://chat.whatsapp.com/KQ74vAcKQpzEXHypI1wXzo",
   "calendarUrl": "https://luma.com/openai-collective-brainware",
+  "upcomingEvents": [
+    {
+      "revealed": false,
+      "badge": "Reveal Soon",
+      "releaseLabel": "Coming January 2027",
+      "title": "",
+      "type": "",
+      "date": "",
+      "dateLabel": "",
+      "time": "",
+      "venue": "",
+      "image": "",
+      "imageAlt": "",
+      "link": "",
+      "ctaLabel": "Register"
+    },
+    {
+      "revealed": false,
+      "badge": "Reveal Soon",
+      "releaseLabel": "Coming January 2027",
+      "title": "",
+      "type": "",
+      "date": "",
+      "dateLabel": "",
+      "time": "",
+      "venue": "",
+      "image": "",
+      "imageAlt": "",
+      "link": "",
+      "ctaLabel": "Register"
+    }
+  ],
   "campusPhotos": [
     {
       "image": "assets/collective-gathering.jpg",
