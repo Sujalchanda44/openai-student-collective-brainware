@@ -208,6 +208,17 @@
       attendance = count === 0 ? "No recorded check-ins" : count.toLocaleString("en-IN") + (count === 1 ? " check-in" : " check-ins");
     }
     copy.append(tag, heading, element("p", "timeline-attendance", attendance || "Attendance unconfirmed"));
+    const verifiedPhotos = (entry.photos || []).filter(photo => photo && photo.image);
+    if (verifiedPhotos.length) {
+      const viewBtn = element("button", "event-photos-btn");
+      viewBtn.type = "button";
+      viewBtn.innerHTML = icon("photo") + "<span>View photos</span>";
+      viewBtn.setAttribute("aria-label", "View photos from " + title);
+      viewBtn.addEventListener("click", () => {
+        if (typeof openWorkshopGallery === "function") openWorkshopGallery(entry, verifiedPhotos);
+      });
+      copy.append(viewBtn);
+    }
     card.append(when, copy);
 
     if (entry.image) {
@@ -295,6 +306,7 @@
     else container.replaceChildren(element("p", "directory-empty", "Chapter updates will appear here."));
   }
 
+  let openWorkshopGallery = null;
   renderGrid("leads", (content.leads || []).map(leadCard));
   renderGrid("builders", (content.builders || []).map(builderCard));
   renderGrid("projects", (content.projects || []).map(projectCard));
@@ -327,6 +339,8 @@
   const prev = document.getElementById("gallery-prev");
   const next = document.getElementById("gallery-next");
   const motion = document.getElementById("gallery-motion");
+  const workshopBar = document.getElementById("workshop-bar");
+  const workshopStage = document.getElementById("workshop-stage");
   if (gallery && controls && prev && next && motion) {
     const cards = [...gallery.querySelectorAll(".gallery-card")];
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -345,6 +359,232 @@
     let lastWidth = 0;
     let grabX = 0;
     let grabOrigin = 0;
+    let activeSlide = -1;
+    let activeWorkshop = null;
+
+    cards.forEach((card, idx) => {
+      card.dataset.slideIndex = String(idx);
+    });
+
+    function buildWorkshopPrint(photo, title, className) {
+      const fig = element("figure", "workshop-print " + className);
+      const img = document.createElement("img");
+      img.alt = photo.imageAlt || photo.caption || title;
+      img.decoding = "async";
+      img.src = photo.image;
+      fig.append(img);
+      return fig;
+    }
+
+    function renderWorkshopStack(direction = 0) {
+      if (!activeWorkshop || !workshopBar || !workshopStage) return;
+      const { entry, photos, index } = activeWorkshop;
+      const title = entry.title || entry.type || "Workshop";
+      const total = photos.length;
+      const current = photos[index];
+
+      const countEl = workshopBar.querySelector(".workshop-bar-count");
+      if (countEl) countEl.textContent = (index + 1) + " of " + total;
+
+      const stackEl = workshopStage.querySelector(".workshop-stack");
+      const metaEl = workshopStage.querySelector(".workshop-caption-meta");
+      const captionEl = workshopStage.querySelector(".workshop-caption-title");
+      if (!stackEl || !metaEl || !captionEl) return;
+
+      const oldFront = direction && !reducedMotion.matches ? stackEl.querySelector(".workshop-print.is-front") : null;
+      const slots = Math.min(3, total);
+      const nextPrints = [];
+      for (let offset = slots - 1; offset >= 0; offset--) {
+        const idx = (index + offset) % total;
+        const roleClass = offset === 0 ? "is-front" : offset === 1 ? "is-back-1" : "is-back-2";
+        nextPrints.push(buildWorkshopPrint(photos[idx], title, roleClass));
+      }
+
+      if (oldFront) {
+        oldFront.style.transform = "";
+        oldFront.classList.remove("is-front");
+        oldFront.classList.add(direction > 0 ? "is-leaving-next" : "is-leaving-prev");
+        stackEl.replaceChildren(...nextPrints, oldFront);
+        window.setTimeout(() => {
+          if (oldFront.parentNode === stackEl) oldFront.remove();
+        }, 400);
+      } else {
+        stackEl.replaceChildren(...nextPrints);
+      }
+
+      metaEl.textContent = current.credit || title;
+      captionEl.textContent = current.caption || title;
+    }
+
+    function stepWorkshop(direction) {
+      if (!activeWorkshop || activeWorkshop.photos.length <= 1) return;
+      const total = activeWorkshop.photos.length;
+      activeWorkshop.index = ((activeWorkshop.index + direction) % total + total) % total;
+      renderWorkshopStack(direction);
+    }
+
+    function goWorkshop(index) {
+      if (!activeWorkshop || activeWorkshop.photos.length <= 1) return;
+      const total = activeWorkshop.photos.length;
+      const nextIdx = Math.max(0, Math.min(total - 1, index));
+      if (nextIdx === activeWorkshop.index) return;
+      const dir = nextIdx > activeWorkshop.index ? 1 : -1;
+      activeWorkshop.index = nextIdx;
+      renderWorkshopStack(dir);
+    }
+
+    function closeWorkshop() {
+      if (!activeWorkshop) return;
+      activeWorkshop = null;
+      if (workshopBar) {
+        workshopBar.hidden = true;
+        workshopBar.replaceChildren();
+      }
+      if (workshopStage) {
+        workshopStage.hidden = true;
+        workshopStage.replaceChildren();
+      }
+      gallery.hidden = false;
+      prev.hidden = false;
+      next.hidden = false;
+      motion.hidden = false;
+      prev.setAttribute("aria-label", "Previous gallery photo");
+      next.setAttribute("aria-label", "Next gallery photo");
+      lastWidth = 0;
+      layout();
+      updateToggle();
+    }
+
+    openWorkshopGallery = (entry, photos) => {
+      if (!photos.length || !workshopBar || !workshopStage) return;
+      const title = entry.title || entry.type || "Workshop";
+      activeWorkshop = { entry, photos, index: 0 };
+      stop();
+
+      gallery.hidden = true;
+      workshopBar.hidden = false;
+      workshopStage.hidden = false;
+
+      const info = element("div", "workshop-bar-info");
+      info.append(
+        element("h3", "workshop-bar-name", title),
+        element("span", "workshop-bar-count", "1 of " + photos.length)
+      );
+      const allBtn = element("button", "workshop-all-btn", "All photos");
+      allBtn.type = "button";
+      allBtn.addEventListener("click", closeWorkshop);
+      workshopBar.replaceChildren(info, allBtn);
+
+      const stackEl = element("div", "workshop-stack");
+      stackEl.tabIndex = 0;
+      stackEl.setAttribute("role", "region");
+      stackEl.setAttribute("aria-roledescription", "photo stack");
+      stackEl.setAttribute("aria-label", title + " photos");
+
+      const captionWrap = element("div", "workshop-caption");
+      captionWrap.append(
+        element("p", "workshop-caption-meta"),
+        element("p", "workshop-caption-title")
+      );
+      workshopStage.replaceChildren(stackEl, captionWrap);
+
+      // Single-photo events render as one print with navigation arrows hidden.
+      const multi = photos.length > 1;
+      motion.hidden = true;
+      prev.hidden = !multi;
+      next.hidden = !multi;
+      controls.hidden = !multi;
+      if (multi) {
+        prev.setAttribute("aria-label", "Previous " + title + " photo");
+        next.setAttribute("aria-label", "Next " + title + " photo");
+      }
+
+      stackEl.addEventListener("keydown", event => {
+        if (!activeWorkshop || activeWorkshop.photos.length <= 1) return;
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          stepWorkshop(-1);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          stepWorkshop(1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          goWorkshop(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          goWorkshop(activeWorkshop.photos.length - 1);
+        }
+      });
+
+      let swipeId = null, sx = 0, sy = 0, dx = 0, axisLock = null;
+      stackEl.addEventListener("pointerdown", event => {
+        if (!activeWorkshop || activeWorkshop.photos.length <= 1 || !event.isPrimary || event.button !== 0) return;
+        swipeId = event.pointerId;
+        sx = event.clientX;
+        sy = event.clientY;
+        dx = 0;
+        axisLock = null;
+      });
+      stackEl.addEventListener("pointermove", event => {
+        if (event.pointerId !== swipeId) return;
+        dx = event.clientX - sx;
+        const dy = event.clientY - sy;
+        if (axisLock === null) {
+          if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+            axisLock = "vertical";
+            swipeId = null;
+            return;
+          }
+          if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+            axisLock = "horizontal";
+            try { stackEl.setPointerCapture(event.pointerId); } catch {}
+          } else {
+            return;
+          }
+        }
+        if (axisLock === "horizontal") {
+          const front = stackEl.querySelector(".workshop-print.is-front");
+          if (front && !reducedMotion.matches) {
+            front.style.transition = "none";
+            front.style.transform = `translate3d(${(dx * 0.45).toFixed(1)}px, 0, 0) rotate(${(dx * 0.025).toFixed(2)}deg)`;
+          }
+        }
+      });
+      function finishSwipe(event) {
+        if (event.pointerId !== swipeId) return;
+        const wasHorizontal = axisLock === "horizontal";
+        const deltaX = dx;
+        swipeId = null;
+        axisLock = null;
+        if (!wasHorizontal) return;
+        const front = stackEl.querySelector(".workshop-print.is-front");
+        if (front) front.style.transition = "";
+        if (Math.abs(deltaX) > 38) {
+          stepWorkshop(deltaX < 0 ? 1 : -1);
+        } else if (front) {
+          front.style.transform = "";
+        }
+      }
+      stackEl.addEventListener("pointerup", finishSwipe);
+      stackEl.addEventListener("pointercancel", finishSwipe);
+      stackEl.addEventListener("lostpointercapture", finishSwipe);
+
+      renderWorkshopStack(0);
+      section?.scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "start" });
+      window.setTimeout(() => {
+        (multi ? stackEl : allBtn).focus({ preventScroll: true });
+      }, reducedMotion.matches ? 0 : 120);
+    };
+
+    function updateActiveSlide(scrollPos = gallery.scrollLeft) {
+      if (!stride || !period) return;
+      const idx = ((Math.round((canonicalOffset(scrollPos) - origin) / stride) % cards.length) + cards.length) % cards.length;
+      if (idx === activeSlide) return;
+      activeSlide = idx;
+      for (const el of gallery.querySelectorAll(".gallery-card")) {
+        el.classList.toggle("is-active-slide", Number(el.dataset.slideIndex) === idx);
+      }
+    }
 
     gallery.id ||= "gallery-photos";
     gallery.setAttribute("role", "group");
@@ -366,12 +606,17 @@
         // Keep subpixel progress even when a browser rounds scrollLeft to whole pixels.
         position = canonicalOffset(position + Math.min(time - previousTime, 64) * 0.032);
         gallery.scrollLeft = position;
+        updateActiveSlide(position);
       }
       previousTime = time;
       animation = requestAnimationFrame(tick);
     }
 
     function syncMotion() {
+      if (activeWorkshop) {
+        stop();
+        return;
+      }
       const focused = section?.contains(document.activeElement) && document.activeElement !== motion;
       if (!period || !enabled || !visible || document.hidden || hovered || focused || pointer !== null || holdTimer) {
         stop();
@@ -405,6 +650,7 @@
     }
 
     function layout() {
+      if (activeWorkshop) return;
       controls.hidden = cards.length < 2;
       if (cards.length < 2 || !gallery.clientWidth) return;
       const width = gallery.clientWidth;
@@ -431,6 +677,8 @@
       gallery.scrollLeft = origin + phase * period;
       gallery.classList.add("is-looping");
       gallery.tabIndex = 0;
+      activeSlide = -1;
+      updateActiveSlide(gallery.scrollLeft);
       syncMotion();
     }
 
@@ -457,8 +705,14 @@
       goTo(origin + (index + direction) * stride);
     }
 
-    prev.addEventListener("click", () => step(-1));
-    next.addEventListener("click", () => step(1));
+    prev.addEventListener("click", () => {
+      if (activeWorkshop) stepWorkshop(-1);
+      else step(-1);
+    });
+    next.addEventListener("click", () => {
+      if (activeWorkshop) stepWorkshop(1);
+      else step(1);
+    });
     motion.addEventListener("click", () => {
       enabled = !enabled;
       updateToggle();
@@ -502,7 +756,10 @@
     gallery.addEventListener("lostpointercapture", release);
     gallery.addEventListener("dragstart", event => event.preventDefault());
     gallery.addEventListener("wheel", event => { if (event.deltaX || event.shiftKey) hold(); }, { passive: true });
-    gallery.addEventListener("scroll", () => { if (holdTimer) hold(); }, { passive: true });
+    gallery.addEventListener("scroll", () => {
+      updateActiveSlide(gallery.scrollLeft);
+      if (holdTimer) hold();
+    }, { passive: true });
     section?.addEventListener("focusin", syncMotion);
     section?.addEventListener("focusout", () => queueMicrotask(syncMotion));
     document.addEventListener("visibilitychange", syncMotion);
