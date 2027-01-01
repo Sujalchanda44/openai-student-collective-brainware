@@ -13,15 +13,46 @@
               linear-gradient(120deg, #553594 0%, #4b2d80 58%, #3a285f 100%);
   transform-origin: center center;
   will-change: opacity, transform;
-  animation: chapter-welcome-away 720ms cubic-bezier(.4, 0, .2, 1) 2280ms forwards;
-  transition: opacity 260ms ease, transform 260ms ease;
+  animation: chapter-welcome-away 720ms cubic-bezier(.4, 0, .2, 1) 2240ms forwards;
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+html.has-welcome-revealing .chapter-welcome,
+.chapter-welcome.is-skipping {
+  pointer-events: none;
 }
 
 .chapter-welcome.is-skipping {
   animation: none;
   opacity: 0;
-  transform: scale(1.03);
+  transform: scale(1.02);
+}
+
+.chapter-welcome__arc-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
   pointer-events: none;
+}
+
+.chapter-welcome__arc-group {
+  --arc-dx: -40px;
+  --arc-dy: -20px;
+  will-change: transform, opacity;
+  animation: chapter-welcome-arc-expand 1050ms cubic-bezier(.22, .72, .25, 1) 1520ms both;
+}
+
+.chapter-welcome__arc {
+  --arc-len: 900;
+  fill: none;
+  stroke: rgba(220, 208, 244, .55);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: var(--arc-len);
+  stroke-dashoffset: var(--arc-len);
+  animation: chapter-welcome-arc-draw 780ms cubic-bezier(.22, .68, .28, 1) 1520ms forwards;
 }
 
 .chapter-welcome__center {
@@ -40,38 +71,16 @@
   font-weight: 450;
   line-height: 1.08;
   letter-spacing: -.048em;
-  color: #fffaf2;
+  color: inherit;
   text-wrap: balance;
   will-change: opacity, transform, filter;
   animation:
-    chapter-welcome-enter 950ms cubic-bezier(.16, 1, .3, 1) 120ms both,
-    chapter-welcome-title-away 580ms cubic-bezier(.4, 0, .2, 1) 2220ms forwards;
+    chapter-welcome-enter 580ms cubic-bezier(.16, 1, .3, 1) 20ms both,
+    chapter-welcome-title-away 520ms cubic-bezier(.4, 0, .2, 1) 1980ms forwards;
 }
 
 .chapter-welcome__title strong {
   font-weight: 650;
-}
-
-.chapter-welcome__orbit {
-  position: absolute;
-  z-index: -1;
-  width: min(85vw, 68rem);
-  height: auto;
-  bottom: -36%;
-  right: -34%;
-  color: #dbcdf4;
-  opacity: .12;
-  pointer-events: none;
-  transform: rotate(-16deg);
-}
-
-.chapter-welcome__orbit path,
-.chapter-welcome__orbit ellipse,
-.chapter-welcome__orbit circle {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
 }
 
 .chapter-welcome__skip {
@@ -89,7 +98,6 @@
   background: #42286b4d;
   font: 500 .87rem/1.15 "Space Grotesk", "Segoe UI", sans-serif;
   cursor: pointer;
-  animation: chapter-welcome-skip-in 500ms ease 280ms both;
 }
 
 .chapter-welcome__skip:hover,
@@ -110,10 +118,10 @@
   .has-welcome-active .landing .hero-content,
   .has-welcome-active .landing .world {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(.978);
+    transform: translate3d(0, 8px, 0) scale(.985);
     transition:
       opacity 660ms cubic-bezier(.16, 1, .3, 1),
-      transform 680ms cubic-bezier(.16, 1, .3, 1);
+      transform 660ms cubic-bezier(.16, 1, .3, 1);
   }
 
   .has-welcome-revealing .landing .masthead,
@@ -127,13 +135,37 @@
 @keyframes chapter-welcome-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(.985);
-    filter: blur(10px);
+    transform: translate3d(0, 14px, 0) scale(.988);
+    filter: blur(8px);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
     filter: blur(0);
+  }
+}
+
+@keyframes chapter-welcome-arc-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes chapter-welcome-arc-expand {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--arc-dx), var(--arc-dy), 0) scale(.62);
+  }
+  18% {
+    opacity: 1;
+  }
+  72% {
+    opacity: .95;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: .55;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -145,7 +177,7 @@
   }
   to {
     opacity: 0;
-    transform: translate3d(0, -10px, 0) scale(1.02);
+    transform: translate3d(0, -10px, 0) scale(1.015);
     filter: blur(4px);
   }
 }
@@ -157,24 +189,14 @@
   }
   to {
     opacity: 0;
-    transform: scale(1.045);
+    transform: scale(1.025);
     visibility: hidden;
   }
-}
-
-@keyframes chapter-welcome-skip-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 @media (max-width: 650px) {
   .chapter-welcome__title {
     font-size: clamp(1.85rem, 8.2vw, 2.85rem);
-  }
-  .chapter-welcome__orbit {
-    width: 140vw;
-    bottom: -13%;
-    right: -78%;
   }
 }
 

@@ -21,15 +21,21 @@
   const cosTilt = Math.cos(tilt);
   const campusLat = 22.7317737 * radians;
   const campusLon = 88.4992791 * radians;
-  const homeLongitude = 100 * radians;
+  const asiaStartLon = 114 * radians;
+  const settledLon = 98 * radians;
+  const landingDuration = 1050;
 
   const stackedHero = window.matchMedia("(max-width: 680px)");
   const phone = window.matchMedia("(max-width: 680px), (max-width: 940px) and (max-height: 520px) and (pointer: coarse)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  const startWithIntro = document.documentElement.classList.contains("has-welcome-active") && !reducedMotion.matches;
   let width = 0, height = 0, pixelWidth = 0, pixelHeight = 0, dpr = 1;
   let centerX = 0, centerY = 0, radius = 0;
-  let longitude = homeLongitude;
+  let longitude = startWithIntro ? asiaStartLon : settledLon;
+  let landingElapsed = 0;
+  let landingDone = !startWithIntro;
+  let pinReveal = startWithIntro ? 0 : 1;
 
   let landPath = null, lakePath = null, borderPath = null;
   function ensurePaths() {
@@ -156,10 +162,10 @@
 
     float sphereAlpha = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
 
-    // Subtle outer atmospheric rim without excessive glow
+    // Subtle outer atmospheric rim
     vec3 L = normalize(vec3(-0.50, 0.48, 0.71));
     float distOut = max(0.0, r - 1.0);
-    float limbSun = 0.55 + 0.45 * max(0.0, 0.35 + dot(vec3(p / max(r, 1.0), 0.0), L));
+    float limbSun = 0.55 + 0.45 * max(0.0, 0.30 + dot(vec3(p / max(r, 1.0), 0.0), L));
     float haloAlpha = (exp(-distOut * 46.0) * 0.24 + exp(-distOut * 140.0) * 0.16) * limbSun;
     vec3 haloColor = vec3(0.42, 0.74, 0.88);
 
@@ -220,7 +226,7 @@
     float rimLight = fresnel * (0.045 + 0.17 * max(0.0, pClamped.y - pClamped.x * 0.85));
     float light = clamp(0.11 + 0.83 * direct + terminator + rimLight, 0.0, 1.0);
 
-    // Deep ocean blue / dark teal contrasting with purple site background + soft green continents
+    // Deep ocean blue/teal + soft green continents
     vec3 seaDark = vec3(9.0, 34.0, 58.0) / 255.0;
     vec3 seaLit  = vec3(34.0, 108.0, 142.0) / 255.0;
     vec3 landDark = vec3(15.0, 61.0, 54.0) / 255.0;
@@ -254,7 +260,7 @@
 
     vec3 surface = mix(seaCol, landCol, land);
 
-    // Subtle atmospheric scatter along the horizon limb for 3D depth
+    // Subtle atmospheric scatter along the illuminated limb for 3D depth
     vec3 atmoScatter = vec3(0.45, 0.76, 0.90);
     surface = mix(surface, atmoScatter, fresnel * (0.09 + 0.16 * max(0.0, 0.35 + ndotl)));
     surface = clamp(surface, 0.0, 1.0);
@@ -362,9 +368,26 @@
   });
 
   // --- 2D Canvas fallback (only used if WebGL2 is unavailable) ---
-  let fbTexture = null, fbPalette = null, fbSphere = null, fbCtx = null;
+  let fbTexture = null, fbPaletteOrig = null, fbSphere = null, fbCtx = null;
   let fbSize = 0, fbRaster = null, fbPixels = null, fbCoords = null, fbLight = null, fbFirst = null, fbLast = null;
   const FB_W = 4096, FB_H = 2048;
+
+  function makeFallbackPalette(seaDark, seaLit, landDark, landLit) {
+    const palette = new Uint32Array(128 * 256);
+    const mix = (a, b, t) => a + (b - a) * t;
+    const byte = n => Math.round(Math.max(0, Math.min(255, n)));
+    for (let shade = 0; shade < 128; shade++) {
+      const light = shade / 127;
+      for (let pigment = 0; pigment < 256; pigment++) {
+        const coast = Math.min(1, Math.max(0, pigment / 255));
+        const r = byte(mix(mix(seaDark[0], seaLit[0], light), mix(landDark[0], landLit[0], light), coast));
+        const g = byte(mix(mix(seaDark[1], seaLit[1], light), mix(landDark[1], landLit[1], light), coast));
+        const b = byte(mix(mix(seaDark[2], seaLit[2], light), mix(landDark[2], landLit[2], light), coast));
+        palette[shade * 256 + pigment] = (255 << 24) | (b << 16) | (g << 8) | r;
+      }
+    }
+    return palette;
+  }
 
   function initFallback() {
     if (fbTexture) return;
@@ -381,19 +404,7 @@
     mapCanvas.width = 0;
     mapCanvas.height = 0;
 
-    fbPalette = new Uint32Array(128 * 256);
-    const mix = (a, b, t) => a + (b - a) * t;
-    const byte = n => Math.round(Math.max(0, Math.min(255, n)));
-    for (let shade = 0; shade < 128; shade++) {
-      const light = shade / 127;
-      for (let pigment = 0; pigment < 256; pigment++) {
-        const coast = Math.min(1, Math.max(0, pigment / 255));
-        const r = byte(mix(mix(9, 34, light), mix(15, 141, light), coast));
-        const g = byte(mix(mix(34, 108, light), mix(61, 199, light), coast));
-        const b = byte(mix(mix(58, 142, light), mix(54, 144, light), coast));
-        fbPalette[shade * 256 + pigment] = (255 << 24) | (b << 16) | (g << 8) | r;
-      }
-    }
+    fbPaletteOrig = makeFallbackPalette([9, 34, 58], [34, 108, 142], [15, 61, 54], [141, 199, 144]);
     fbSphere = document.createElement("canvas");
     fbCtx = fbSphere.getContext("2d");
   }
@@ -434,6 +445,7 @@
     const size = Math.max(8, Math.round(Math.min(1200, radius * 2 * dpr)));
     if (size !== fbSize) prepareFallbackSphere(size);
     const shift = Math.round((longitude / turn) * FB_W * 16);
+    const palette = fbPaletteOrig;
     for (let y = 0; y < fbSize; y++) {
       const end = y * fbSize + fbLast[y];
       for (let i = y * fbSize + fbFirst[y]; i < end; i++) {
@@ -444,7 +456,7 @@
         const a = fbTexture[row + ix];
         const b = fbTexture[row + ((ix + 1) & 4095)];
         const mat = (a * (16 - frac) + b * frac) >>> 4;
-        fbPixels[i] = fbPalette[fbLight[i] | mat];
+        fbPixels[i] = palette[fbLight[i] | mat];
       }
     }
     fbCtx.putImageData(fbRaster, 0, 0);
@@ -487,6 +499,7 @@
   }
 
   function drawMarker() {
+    if (pinReveal <= 0.01) return;
     const delta = campusLon - longitude;
     const depth = Math.cos(campusLat) * Math.cos(delta);
     const z = depth * cosTilt + Math.sin(campusLat) * sinTilt;
@@ -495,42 +508,56 @@
     const margin = Math.min(px, width - px, py, height - py);
     if (z <= 0.035 || margin <= 8) return;
 
-    const scale = Math.min(1.16, Math.max(1, width / 720));
-    const title = "Brainware University";
-    const titleSize = 13 * scale, subtitleSize = 11.7 * scale;
-    const pad = 12 * scale, lead = 23 * scale, cardH = 43 * scale;
+    const scale = Math.min(1.12, Math.max(0.86, width / 560));
+    const pinR = 6.2 * scale;
+    const headY = py - 12 * scale;
+    const lead = 20 * scale;
+
     ctx.save();
-    ctx.globalAlpha = Math.min(1, (z - 0.035) * 8, (margin - 8) / 24);
-    ctx.font = '650 ' + titleSize + 'px "Space Grotesk", system-ui, sans-serif';
-    const cardW = Math.ceil(ctx.measureText(title).width + pad * 2);
+    ctx.globalAlpha = Math.min(1, (z - 0.035) * 8, (margin - 8) / 24) * pinReveal;
+
+    const label = "Brainware University · Barasat";
+    let labelSize = 12.6 * scale;
+    let padLeft = 22 * scale;
+    let padRight = 12 * scale;
+    ctx.font = '600 ' + labelSize + 'px "Space Grotesk", system-ui, sans-serif';
+    let cardW = Math.ceil(ctx.measureText(label).width + padLeft + padRight);
+    if (cardW > width - 16) {
+      const shrink = (width - 16) / cardW;
+      labelSize *= shrink;
+      padLeft *= shrink;
+      padRight *= shrink;
+      ctx.font = '600 ' + labelSize + 'px "Space Grotesk", system-ui, sans-serif';
+      cardW = Math.ceil(ctx.measureText(label).width + padLeft + padRight);
+    }
+    const cardH = 33 * scale;
     const toRight = width - px >= cardW + lead + 9 && px < width * .52;
     const desiredX = toRight ? px + lead : px - lead - cardW;
-    const cardX = Math.max(5, Math.min(width - cardW - 5, desiredX));
-    const labelY = Math.max(cardH / 2 + 6, Math.min(height - cardH / 2 - 6, py - 32 * scale));
+    const cardX = Math.max(6, Math.min(width - cardW - 6, desiredX));
+    const labelY = Math.max(cardH / 2 + 6, Math.min(height - cardH / 2 - 6, py - 28 * scale));
     const edgeX = toRight ? cardX : cardX + cardW;
-    const pinR = 6.3 * scale, headY = py - 12 * scale;
 
-    // The leader ends at the pin head, leaving the geographic tip unambiguous.
+    // Leader line ending at the pin head, leaving the geographic tip clear.
     ctx.beginPath();
     ctx.moveTo(px, headY);
     ctx.lineTo(edgeX + (toRight ? -7 : 7) * scale, labelY);
     ctx.lineTo(edgeX, labelY);
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(55,40,74,.54)";
+    ctx.strokeStyle = "rgba(55, 40, 74, .54)";
     ctx.lineWidth = 2.6;
     ctx.stroke();
     ctx.strokeStyle = "#faf9ee";
     ctx.lineWidth = 1.35;
     ctx.stroke();
 
-    // A compact ivory teardrop casts a shadow above the map; its tip is the campus.
+    // Compact teardrop marker anchored to Barasat.
     ctx.beginPath();
     ctx.moveTo(px, py);
     ctx.bezierCurveTo(px - scale, py - 3.2 * scale, px - pinR, headY + 3.8 * scale, px - pinR, headY);
     ctx.arc(px, headY, pinR, Math.PI, turn);
     ctx.bezierCurveTo(px + pinR, headY + 3.8 * scale, px + scale, py - 3.2 * scale, px, py);
-    ctx.shadowColor = "rgba(40,28,64,.38)";
-    ctx.shadowBlur = 4 * scale;
+    ctx.shadowColor = "rgba(40, 28, 64, .38)";
+    ctx.shadowBlur = 4.5 * scale;
     ctx.shadowOffsetY = scale;
     ctx.fillStyle = "#fffdf3";
     ctx.fill();
@@ -539,27 +566,30 @@
     ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(px, headY, 2.35 * scale, 0, turn);
+    ctx.arc(px, headY, 2.25 * scale, 0, turn);
     ctx.fillStyle = "#64458b";
     ctx.fill();
 
     ctx.beginPath();
-    ctx.roundRect(cardX, labelY - cardH / 2, cardW, cardH, 8 * scale);
-    ctx.shadowColor = "rgba(39,27,57,.2)";
+    ctx.roundRect(cardX, labelY - cardH / 2, cardW, cardH, 7.5 * scale);
+    ctx.shadowColor = "rgba(39, 27, 57, .2)";
     ctx.shadowBlur = 9 * scale;
     ctx.shadowOffsetY = 2 * scale;
     ctx.fillStyle = "#faf9f0";
     ctx.fill();
     ctx.shadowColor = "transparent";
-    ctx.strokeStyle = "rgba(68,47,80,.40)";
+    ctx.strokeStyle = "rgba(68, 47, 80, .40)";
     ctx.lineWidth = 1;
     ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cardX + 12 * (padLeft / (22 * scale)) * scale, labelY, 3 * scale, 0, turn);
+    ctx.fillStyle = "#64458b";
+    ctx.fill();
+
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#272230";
-    ctx.fillText(title, cardX + pad, labelY - 7.1 * scale);
-    ctx.font = '450 ' + subtitleSize + 'px "Space Grotesk", system-ui, sans-serif';
-    ctx.fillStyle = "#63566c";
-    ctx.fillText("Barasat, Kolkata", cardX + pad, labelY + 8.6 * scale);
+    ctx.fillText(label, cardX + padLeft, labelY + 0.5);
     ctx.restore();
   }
 
@@ -593,12 +623,16 @@
   }
 
   let activePointer = null, pointerX = 0, startX = 0, startY = 0, dragged = false;
-  let userPaused = false, interactPaused = false, resumeTimer = 0;
   let inView = false, frameId = 0, lastFrame = 0;
-  const rotationSpeed = turn / 90000; // smooth west-to-east full rotation (~90s)
+
+  function waitingForSplash() {
+    const cl = document.documentElement.classList;
+    return cl.contains("has-welcome-active") && !cl.contains("has-welcome-revealing");
+  }
 
   function canAnimate() {
-    return !reducedMotion.matches && !userPaused && !interactPaused && inView && !document.hidden && activePointer === null;
+    return !reducedMotion.matches && inView && !document.hidden && activePointer === null &&
+      glReady && !landingDone && !waitingForSplash();
   }
 
   function animate(time) {
@@ -607,31 +641,38 @@
     if (!lastFrame) lastFrame = time;
     const elapsed = time - lastFrame;
     if (elapsed > 0) {
-      longitude = (longitude - Math.min(elapsed, 64) * rotationSpeed) % turn;
+      const dt = Math.min(elapsed, 64);
       lastFrame = time;
+      landingElapsed = Math.min(landingDuration, landingElapsed + dt);
+      const t = landingElapsed / landingDuration;
+      const eased = 1 - Math.pow(1 - t, 3);
+      longitude = asiaStartLon + (settledLon - asiaStartLon) * eased;
+      const pinT = Math.max(0, Math.min(1, (t - 0.38) / 0.62));
+      pinReveal = pinT * pinT * (3 - 2 * pinT);
+      if (t >= 1) {
+        longitude = settledLon;
+        pinReveal = 1;
+        landingDone = true;
+      }
       draw();
     }
-    frameId = window.requestAnimationFrame(animate);
+    if (canAnimate()) frameId = window.requestAnimationFrame(animate);
   }
 
-  function scheduleResume(delayMs = 900) {
-    if (resumeTimer) window.clearTimeout(resumeTimer);
-    interactPaused = true;
-    resumeTimer = window.setTimeout(() => {
-      resumeTimer = 0;
-      interactPaused = false;
-      syncMotion();
-    }, delayMs);
+  function settleNow() {
+    if (landingDone && pinReveal === 1) return;
+    longitude = settledLon;
+    pinReveal = 1;
+    landingDone = true;
+    draw();
+    syncMotion();
   }
 
   function syncMotion() {
     if (frameId) window.cancelAnimationFrame(frameId);
     lastFrame = 0;
     frameId = canAnimate() ? window.requestAnimationFrame(animate) : 0;
-    const instructions = reducedMotion.matches
-      ? "Drag or use the left and right arrow keys to rotate. Home returns to campus."
-      : "Drag to rotate. Tap or press Space to " + (userPaused ? "resume" : "pause") +
-        " rotation. Arrow keys turn the globe. Home returns to campus.";
+    const instructions = "Drag or use the left and right arrow keys to rotate. Home returns to campus.";
     canvas.setAttribute("aria-description", instructions);
     canvas.title = instructions;
   }
@@ -640,19 +681,17 @@
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "Home") {
       event.preventDefault();
-      longitude = homeLongitude;
+      landingDone = true;
+      pinReveal = 1;
+      longitude = settledLon;
       draw();
-      scheduleResume(1200);
       syncMotion();
     } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
+      landingDone = true;
+      pinReveal = 1;
       longitude = (longitude + (event.key === "ArrowRight" ? 12 : -12) * radians) % turn;
       draw();
-      scheduleResume(900);
-      syncMotion();
-    } else if (event.key === " " && !reducedMotion.matches) {
-      event.preventDefault();
-      userPaused = !userPaused;
       syncMotion();
     }
   });
@@ -660,11 +699,6 @@
   canvas.style.cursor = "grab";
   canvas.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
-    if (resumeTimer) {
-      window.clearTimeout(resumeTimer);
-      resumeTimer = 0;
-    }
-    interactPaused = true;
     activePointer = event.pointerId;
     startX = pointerX = event.clientX;
     startY = event.clientY;
@@ -678,23 +712,16 @@
     if (!dragged && Math.abs(event.clientX - startX) < 4) return;
     if (!dragged && event.pointerType === "touch" && Math.abs(event.clientY - startY) > Math.abs(event.clientX - startX)) return;
     dragged = true;
+    landingDone = true;
+    pinReveal = 1;
     longitude = (longitude - (event.clientX - pointerX) / Math.max(radius, 1)) % turn;
     pointerX = event.clientX;
     draw();
   });
   function finishDrag(event) {
     if (event.pointerId !== activePointer) return;
-    if (event.type === "pointerup" && !dragged && !reducedMotion.matches &&
-        Math.abs(event.clientX - startX) < 7 && Math.abs(event.clientY - startY) < 7) {
-      userPaused = !userPaused;
-    }
     activePointer = null;
     canvas.style.cursor = "grab";
-    if (dragged) {
-      scheduleResume(900);
-    } else {
-      interactPaused = false;
-    }
     syncMotion();
   }
   canvas.addEventListener("lostpointercapture", finishDrag);
@@ -710,11 +737,21 @@
     resize();
     syncMotion();
   });
-  reducedMotion.addEventListener("change", syncMotion);
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) settleNow();
+    else syncMotion();
+  });
   document.addEventListener("visibilitychange", syncMotion);
+  window.addEventListener("chapter:welcomereveal", syncMotion);
+  window.addEventListener("chapter:welcomeskip", settleNow);
   document.fonts.ready.then(draw);
 
   initWebGL();
+  if (!glReady) {
+    longitude = settledLon;
+    landingDone = true;
+    pinReveal = 1;
+  }
   resize();
   syncMotion();
 })();
