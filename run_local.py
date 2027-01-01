@@ -17,6 +17,10 @@ class ChapterFiles(SimpleHTTPRequestHandler):
         ".css": "text/css",
     }
 
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
 
 class ChapterServer(ThreadingHTTPServer):
     # On Windows, socket address reuse can route requests to an older preview.
