@@ -623,7 +623,9 @@
   }
 
   let activePointer = null, pointerX = 0, startX = 0, startY = 0, dragged = false;
+  let userPaused = false, interactPaused = false, resumeTimer = 0;
   let inView = false, frameId = 0, lastFrame = 0;
+  const rotationSpeed = turn / 65000; // smooth west-to-east continuous rotation
 
   function waitingForSplash() {
     const cl = document.documentElement.classList;
@@ -631,8 +633,13 @@
   }
 
   function canAnimate() {
-    return !reducedMotion.matches && inView && !document.hidden && activePointer === null &&
-      glReady && !landingDone && !waitingForSplash();
+    if (reducedMotion.matches || !inView || document.hidden || activePointer !== null) {
+      return false;
+    }
+    if (!landingDone && waitingForSplash()) {
+      return false;
+    }
+    return !landingDone || (!userPaused && !interactPaused);
   }
 
   function animate(time) {
@@ -643,28 +650,43 @@
     if (elapsed > 0) {
       const dt = Math.min(elapsed, 64);
       lastFrame = time;
-      landingElapsed = Math.min(landingDuration, landingElapsed + dt);
-      const t = landingElapsed / landingDuration;
-      const eased = 1 - Math.pow(1 - t, 3);
-      longitude = asiaStartLon + (settledLon - asiaStartLon) * eased;
-      const pinT = Math.max(0, Math.min(1, (t - 0.38) / 0.62));
-      pinReveal = pinT * pinT * (3 - 2 * pinT);
-      if (t >= 1) {
-        longitude = settledLon;
-        pinReveal = 1;
-        landingDone = true;
+      if (!landingDone) {
+        landingElapsed = Math.min(landingDuration, landingElapsed + dt);
+        const t = landingElapsed / landingDuration;
+        const eased = 1 - Math.pow(1 - t, 3);
+        longitude = asiaStartLon + (settledLon - asiaStartLon) * eased;
+        const pinT = Math.max(0, Math.min(1, (t - 0.38) / 0.62));
+        pinReveal = pinT * pinT * (3 - 2 * pinT);
+        if (t >= 1) {
+          longitude = settledLon;
+          pinReveal = 1;
+          landingDone = true;
+        }
+      } else {
+        longitude = (longitude - dt * rotationSpeed) % turn;
       }
       draw();
     }
     if (canAnimate()) frameId = window.requestAnimationFrame(animate);
   }
 
+  function scheduleResume(delayMs = 900) {
+    if (resumeTimer) window.clearTimeout(resumeTimer);
+    interactPaused = true;
+    resumeTimer = window.setTimeout(() => {
+      resumeTimer = 0;
+      interactPaused = false;
+      syncMotion();
+    }, delayMs);
+  }
+
   function settleNow() {
-    if (landingDone && pinReveal === 1) return;
-    longitude = settledLon;
-    pinReveal = 1;
-    landingDone = true;
-    draw();
+    if (!landingDone || pinReveal !== 1) {
+      longitude = settledLon;
+      pinReveal = 1;
+      landingDone = true;
+      draw();
+    }
     syncMotion();
   }
 
@@ -672,7 +694,10 @@
     if (frameId) window.cancelAnimationFrame(frameId);
     lastFrame = 0;
     frameId = canAnimate() ? window.requestAnimationFrame(animate) : 0;
-    const instructions = "Drag or use the left and right arrow keys to rotate. Home returns to campus.";
+    const instructions = reducedMotion.matches
+      ? "Drag or use the left and right arrow keys to rotate. Home returns to campus."
+      : "Drag to rotate. Tap or press Space to " + (userPaused ? "resume" : "pause") +
+        " rotation. Arrow keys turn the globe. Home returns to campus.";
     canvas.setAttribute("aria-description", instructions);
     canvas.title = instructions;
   }
@@ -685,6 +710,7 @@
       pinReveal = 1;
       longitude = settledLon;
       draw();
+      scheduleResume(1200);
       syncMotion();
     } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
@@ -692,6 +718,11 @@
       pinReveal = 1;
       longitude = (longitude + (event.key === "ArrowRight" ? 12 : -12) * radians) % turn;
       draw();
+      scheduleResume(900);
+      syncMotion();
+    } else if (event.key === " " && !reducedMotion.matches) {
+      event.preventDefault();
+      userPaused = !userPaused;
       syncMotion();
     }
   });
@@ -699,6 +730,11 @@
   canvas.style.cursor = "grab";
   canvas.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0) return;
+    if (resumeTimer) {
+      window.clearTimeout(resumeTimer);
+      resumeTimer = 0;
+    }
+    interactPaused = true;
     activePointer = event.pointerId;
     startX = pointerX = event.clientX;
     startY = event.clientY;
@@ -720,8 +756,17 @@
   });
   function finishDrag(event) {
     if (event.pointerId !== activePointer) return;
+    if (event.type === "pointerup" && !dragged && !reducedMotion.matches &&
+        Math.abs(event.clientX - startX) < 7 && Math.abs(event.clientY - startY) < 7) {
+      userPaused = !userPaused;
+    }
     activePointer = null;
     canvas.style.cursor = "grab";
+    if (dragged) {
+      scheduleResume(900);
+    } else {
+      interactPaused = false;
+    }
     syncMotion();
   }
   canvas.addEventListener("lostpointercapture", finishDrag);
